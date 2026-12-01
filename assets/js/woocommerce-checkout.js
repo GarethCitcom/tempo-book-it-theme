@@ -355,11 +355,31 @@
 			return;
 		}
 
-		grid.setAttribute( 'data-tempo-checkout-script', 'coupon-v7' );
+		grid.setAttribute( 'data-tempo-checkout-script', 'rail-v8' );
 
 		let frame = 0;
 		let ready = false;
 		let couponResizeObserver = null;
+		let railObserver = null;
+		const observedRailExtras = new WeakSet();
+
+		/*
+		 * Blocks an extension adds to Woo's totals column that this layout
+		 * does not already place (Ultimate Payment Plans' "pay in full / pay
+		 * by instalments" picker, for one). Woo renders each as a totals
+		 * wrapper directly under the sidebar's totals block. Left as ordinary
+		 * grid items they are auto-placed under the absolutely positioned
+		 * pay card, so they ride the rail as members of their own instead.
+		 */
+		function extraRailMembers() {
+			return Array.from(
+				checkout.querySelectorAll(
+					'.wp-block-woocommerce-checkout-totals-block > .wc-block-components-totals-wrapper'
+				)
+			).filter( function ( element ) {
+				return ! element.closest( '.wp-block-woocommerce-checkout-order-summary-block' );
+			} );
+		}
 
 		function flattenWooLayoutWrappers() {
 			const pay = shell.querySelector( '.dsb-checkout__pay' );
@@ -516,6 +536,7 @@
 			].forEach( function ( selector ) {
 				resetPositionedElement( checkout.querySelector( selector ) );
 			} );
+			extraRailMembers().forEach( resetPositionedElement );
 			findCouponContents().forEach(
 				function ( coupon, index ) {
 					const couponBlock = coupon.closest(
@@ -755,15 +776,28 @@
 				gapBefore: expressContent ? 18 : 0,
 			} );
 
+			const extras = extraRailMembers();
+
+			extras.forEach( function ( element ) {
+				if ( railObserver && ! observedRailExtras.has( element ) ) {
+					railObserver.observe( element );
+					observedRailExtras.add( element );
+				}
+			} );
+
 			[
 				checkout.querySelector( '.wp-block-woocommerce-checkout-order-note-block' ),
 				checkout.querySelector( '.wp-block-woocommerce-checkout-terms-block' ),
-				checkout.querySelector( '.wp-block-woocommerce-checkout-actions-block' ),
-			].forEach( function ( element ) {
-				if ( element ) {
-					railParts.push( { element: element, gapBefore: 18 } );
-				}
-			} );
+			]
+				// Extension blocks sit above the pay card, so a choice made in
+				// one (a payment plan) is read before the total it changes.
+				.concat( extras )
+				.concat( [ checkout.querySelector( '.wp-block-woocommerce-checkout-actions-block' ) ] )
+				.forEach( function ( element ) {
+					if ( element ) {
+						railParts.push( { element: element, gapBefore: 18 } );
+					}
+				} );
 
 			let railBottom = 0;
 
@@ -937,7 +971,7 @@
 			 * block growing (an expanded payment method, a validation message,
 			 * the order-note textarea) must re-run the stacking pass.
 			 */
-			const railObserver = new ResizeObserver( scheduleMirror );
+			railObserver = new ResizeObserver( scheduleMirror );
 
 			[
 				'.wp-block-woocommerce-checkout-express-payment-block',

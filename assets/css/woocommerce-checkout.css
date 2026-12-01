@@ -838,6 +838,68 @@
 	border-top: 1px solid var(--tempo-checkout-border);
 }
 
+/*
+ * Extension blocks in the totals column (Ultimate Payment Plans' "pay in
+ * full / pay by instalments" picker, for one): Woo renders each as a totals
+ * wrapper directly under the sidebar. In the plugin's shell layouts they
+ * become rail cards of their own, placed by the script between the terms
+ * and the pay action; here they get the card dress and a width the 360px
+ * rail can hold.
+ */
+.tempo-woo-checkout .dsb-checkout:not(.dsb-checkout--inline) .wp-block-woocommerce-checkout-totals-block > .wc-block-components-totals-wrapper:not([class*="order-summary"]) {
+	min-width: 0;
+	margin: 16px 0 0;
+	padding: 16px;
+	border: 0;
+	border-radius: var(--tempo-checkout-radius);
+	background: var(--tempo-checkout-surface);
+	box-shadow: inset 0 0 0 1px var(--tempo-checkout-border);
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-pay-options {
+	display: flex;
+	width: 100%;
+	margin: 0;
+	gap: 8px;
+	background: transparent;
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-pay-options li {
+	flex: 1 1 0;
+	min-width: 0;
+	margin: 0;
+	padding: 10px 8px;
+	justify-content: center;
+	text-align: center;
+	border: 2px solid var(--tempo-checkout-border);
+	border-radius: var(--dsb-radius-medium, 12px);
+	color: var(--tempo-checkout-secondary);
+	font-size: var(--dsb-type-small-size, 12px);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-pay-options li.asp-upp-active,
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-pay-options li input:focus {
+	background: var(--tempo-checkout-primary);
+	border-color: var(--tempo-checkout-primary);
+	color: #fff;
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-payment-plans {
+	margin: 14px 0 0;
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-payment-plan-option {
+	color: var(--tempo-checkout-text);
+	font-size: var(--dsb-type-small-size, 12px);
+}
+
+.tempo-woo-checkout .asp-upp-payment-plans-wrapper .asp-upp-payment-plan-payments-schedule table {
+	width: 100%;
+	font-size: var(--dsb-type-small-size, 12px);
+}
+
 .tempo-woo-checkout .wc-block-components-totals-item {
 	padding: 10px 0;
 	color: var(--tempo-checkout-text);
@@ -1087,6 +1149,13 @@
 		margin: 12px 0 0;
 		font-size: 11px;
 		line-height: 16px;
+	}
+
+	/* Extension blocks keep the rail's column hint until the script stacks
+	   them; the stacking pass sets their real position and zeroes the
+	   margin they carry in the single-column flow. */
+	.tempo-woo-checkout .dsb-checkout:not(.dsb-checkout--swap):not(.dsb-checkout--inline) .wp-block-woocommerce-checkout-totals-block > .wc-block-components-totals-wrapper:not([class*="order-summary"]) {
+		grid-column: 2 !important;
 	}
 
 	/*
