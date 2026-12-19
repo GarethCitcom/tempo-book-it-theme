@@ -216,7 +216,8 @@ function tempo_book_it_redirect_core_login()
 	$url      = tempo_book_it_login_url($redirect, $action);
 	foreach (array('key', 'login', 'wp_lang', 'error', 'checkemail') as $key) {
 		if (isset($_REQUEST[$key])) {
-			$url = add_query_arg($key, sanitize_text_field(wp_unslash($_REQUEST[$key])), $url);
+			// Not "error" on our own page: WordPress takes that key out of every front-end request.
+			$url = add_query_arg('error' === $key ? 'tempo_error' : $key, sanitize_text_field(wp_unslash($_REQUEST[$key])), $url);
 		}
 	}
 	wp_safe_redirect($url);
@@ -392,7 +393,7 @@ function tempo_book_it_custom_login()
 			$post_key   = isset($_POST['rp_key']) ? wp_unslash($_POST['rp_key']) : '';
 			if (is_wp_error($reset_user) || ! $cookie_key || ! hash_equals($cookie_key, $post_key)) {
 				tempo_book_it_clear_reset_cookie();
-				wp_safe_redirect(add_query_arg('error', 'invalidkey', tempo_book_it_login_url('', 'lostpassword')));
+				wp_safe_redirect(add_query_arg('tempo_error', 'invalidkey', tempo_book_it_login_url('', 'lostpassword')));
 				exit;
 			}
 			$pass1 = isset($_POST['pass1']) ? trim(wp_unslash($_POST['pass1'])) : '';
@@ -418,7 +419,7 @@ function tempo_book_it_custom_login()
 		$reset_user = tempo_book_it_reset_user();
 		if (is_wp_error($reset_user)) {
 			tempo_book_it_clear_reset_cookie();
-			wp_safe_redirect(add_query_arg('error', 'invalidkey', tempo_book_it_login_url('', 'lostpassword')));
+			wp_safe_redirect(add_query_arg('tempo_error', 'invalidkey', tempo_book_it_login_url('', 'lostpassword')));
 			exit;
 		}
 	}
@@ -527,7 +528,7 @@ function tempo_book_it_render_login($action, $errors, $redirect_to, $user_login,
 							<p><?php echo esc_html($message); ?></p>
 						</div>
 					<?php endforeach; ?>
-					<?php if (in_array((isset($_GET['error']) ? sanitize_key(wp_unslash($_GET['error'])) : ''), array('invalidkey', 'expiredkey'), true)) : ?>
+					<?php if (in_array((isset($_GET['tempo_error']) ? sanitize_key(wp_unslash($_GET['tempo_error'])) : ''), array('invalidkey', 'expiredkey'), true)) : ?>
 						<div class="tempo-login__notice tempo-login__notice--error" role="alert"><span aria-hidden="true">!</span>
 							<p><?php esc_html_e('That reset link has expired or was already used. Request a new one below.', 'tempo-book-it-theme'); ?></p>
 						</div>
